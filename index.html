@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procure-to-pay, from request to payment – a work sample by Pratik Wankhade</title>
+<style>
+:root{color-scheme:light;--bg:#f5f1ea;--panel:#fffdf9;--ink:#17181c;--mute:#5f5b55;--line:#ddd5c9;--acc:#0f4c5c;--acc2:#e3a72f;--red:#b23a2a;--ok:#2f7a4d;--soft:#ece6dc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.band{padding:56px 0}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin-bottom:8px}
+h3{font-size:19px;line-height:1.25}
+.mute{color:var(--mute)}.small{font-size:14px}
+.by{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:18px}
+.lead{font-size:19px;max-width:66ch;margin-top:18px;color:#34322e}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:22px}
+.st{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;min-height:92px}
+.st .k{font-size:13px;color:var(--mute)}.st .t{display:block;font-weight:800;font-size:19px;margin-top:2px}
+.st .w{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft)}
+.st.hot .w{background:#f6dfd9;color:var(--red)}
+.st[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.st[aria-selected=true] .k{color:#cfe2e6}
+.st[aria-selected=true] .w{background:rgba(255,255,255,.18);color:#fff}
+.det{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.det b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+.det ul{padding-left:18px}.det li{margin-bottom:5px}
+.callout{margin-top:16px;border-left:4px solid var(--acc2);padding:6px 0 6px 14px;font-size:17px;max-width:80ch}
+/* tool */
+.tool{background:var(--ink);color:#f3efe8}
+.tool .mute{color:#b9b2a7}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px;align-items:center}
+.bar button{border:1px solid #4a4741;background:transparent;border-radius:999px;padding:8px 16px;min-height:40px}
+.bar button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#17181c;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{text-align:left;background:#22232a;border:1px solid #3a3a40;border-radius:12px;padding:14px 16px}
+.tile strong{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.tile span{font-size:14px;color:#c9c2b6}
+.tile[aria-pressed=true]{border-color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
+.tile.r strong{color:#ff8a73}
+.tbl{margin-top:14px;background:#22232a;border:1px solid #3a3a40;border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:760px}
+th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#b9b2a7;padding:10px 12px;border-bottom:1px solid #3a3a40;font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid #303036;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-ap{background:#3b3420;color:#f2cf7f}.t-rc{background:#3d2622;color:#ff9e8a}.t-mm{background:#352540;color:#d7b2ff}.t-bd{background:#1f3530;color:#8fe0c0}
+.act{color:#f3efe8}
+.budg{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bg{background:#22232a;border:1px solid #3a3a40;border-radius:12px;padding:12px 14px}
+.bg .row{display:flex;justify-content:space-between;font-size:14px}
+.meter{height:8px;background:#3a3a40;border-radius:99px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc2);border-radius:99px}
+.meter i.over{background:#ff8a73}
+.fine{margin-top:12px;font-size:13px;color:#9e978c}
+/* helper */
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;min-height:340px}
+.log{flex:1;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:340px;padding-bottom:6px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:15px}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.m.b small{display:block;margin-top:6px;color:var(--mute);font-size:12.5px}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+.ask button{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sugg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px}
+.how{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.how ol{padding-left:20px}.how li{margin-bottom:8px}
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.p{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:12px;padding:18px 20px}
+.p .h{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);font-weight:700}
+.p h3{margin:4px 0 10px}.p ul{padding-left:18px}.p li{margin-bottom:6px}
+/* me */
+.me{background:var(--acc);color:#fff}
+.me .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.me p{opacity:.92;margin-bottom:12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:14px}
+.f strong{display:block;font-size:28px;font-weight:800;line-height:1.15}.f span{font-size:14px;opacity:.85}
+footer{padding:22px 0 34px}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.det,.help,.plan,.me .grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.budg{grid-template-columns:1fr}}
+</style></head><body>
+
+<section class="band"><div class="wrap">
+  <div class="by">A self-initiated work sample · Pratik Wankhade · December 2026</div>
+  <h1>Procure-to-pay,<br>from request to payment</h1>
+  <p class="lead">After our conversations about the Procurement Manager – Systems role, I wanted to show how I would approach it rather than only describe it. So I mapped how a purchase could move through a hospitality company that opens new properties across Europe, marked where it usually gets stuck, and built two small tools the way the role asks: a health check for the whole process and a helper that answers the questions a support channel gets every day.</p>
+  <div class="chips"><span class="chip">Built on my own, with AI tools</span><span class="chip">Sample data, not Numa's</span><span class="chip">About 4 minutes to click through</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>One process, five steps, four teams</h2>
+  <p class="mute">Operations, the Launch team, Procurement and Finance all touch the same purchase. Click a step to see where it typically breaks, what I would check first, and what I would automate.</p>
+  <div class="flow" role="tablist" id="flow"></div>
+  <div class="det" id="det" role="tabpanel"></div>
+  <p class="callout">My guess at the step that matters most is <b>Receive</b>. When a property runs without a front desk, it is not obvious who confirms that the linen or the coffee machines arrived. Without that confirmation the invoice cannot be matched, the supplier is paid late, and the next order becomes harder. It is the first question I would ask.</p>
+</div></section>
+
+<section class="band tool"><div class="wrap">
+  <h2>Tool 1: a procure-to-pay health check</h2>
+  <p class="mute">The report I would want on Monday morning: what is moving, what is stuck, and where the risk is. Choose a property, then click a tile to filter the list. Every row comes with a suggested next action and an owner.</p>
+  <div class="bar" id="sites" role="group" aria-label="Choose a property"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="tbl"><table><thead><tr><th>Reference</th><th>Property</th><th>What</th><th>Issue</th><th>Days</th><th>Value</th><th>Next action</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="budg" id="budg"></div>
+  <p class="fine">All requests, properties, suppliers and amounts are invented for this sample. In a real setup the same logic reads the procurement platform's export and runs every morning; the first version could simply be a Google Sheet.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Tool 2: a helper for the procurement support channel</h2>
+  <p class="mute">Most questions in a procurement channel repeat: where is my order, who approves this, why is my invoice blocked. Answer them once, well, in a guide, and let a helper point people to the right answer. Anything it can't answer goes to a person.</p>
+  <div class="help">
+    <div class="chat">
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="sugg" id="sugg"></div>
+      <form class="ask" id="askf"><label for="q" class="small" style="position:absolute;left:-9999px">Your question</label><input id="q" placeholder="Ask, e.g. who approves 4,000 euros?" autocomplete="off"><button type="submit">Ask</button></form>
+    </div>
+    <div class="how">
+      <h3 style="margin-bottom:10px">How I would build the real one</h3>
+      <ol>
+        <li>Read three months of channel messages and group them: I would expect about ten questions to cover most of the volume.</li>
+        <li>Write one short guide page per question, with the approval limits, budget rules and cut-off times written down once.</li>
+        <li>Let an AI assistant answer from those pages only, always with a link to the page, and hand anything unclear to the team.</li>
+        <li>Review the unanswered questions every week: each one is either a missing guide page or a process that is unclear and needs fixing.</li>
+      </ol>
+      <p class="small mute" style="margin-top:10px">The demo uses simple keyword matching and invented rules. The point is the structure, not the technology.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>How I would spend the first 90 days</h2>
+  <p class="mute">Listen first, then fix the steps that hurt most, then make the improvements stick.</p>
+  <div class="plan" id="plan"></div>
+</div></section>
+
+<section class="band me"><div class="wrap grid">
+  <div>
+    <h2 style="margin-bottom:14px">Why this work is close to me</h2>
+    <p>For five years at Hero MotoCorp I ran the request, approval, purchase order and delivery steps for spare parts across 46+ distributors in SAP and an eProcurement system, and I sat with Finance every week on invoices that would not match. Fixing master data, price updates and the approval matrix cut those stuck invoices by 23% and the clearing time from about 10 days to 7.</p>
+    <p>I also helped take that eProcurement system live: SOPs, user testing and training, so that people outside procurement could get a purchase right the first time.</p>
+    <p>Today, at Alpas, a Y Combinator-backed AI procurement startup in Berlin, I turn manual supplier work into LLM-driven workflows and build small tools myself when they save the team time. This page is one of them.</p>
+    <p style="font-weight:700;margin-top:6px">Pratik Wankhade · Berlin · pratikw.nemesis@gmail.com · +49 176 2395 4249</p>
+  </div>
+  <div class="facts" id="facts"></div>
+</div></section>
+
+<footer><div class="wrap small mute">Built on my own from public information and my own experience. All data in the tools is invented; nothing here comes from Numa's systems or internal material.</div></footer>
+
+<script>
+{
+/* ---------- flow ---------- */
+const steps=[
+ ["Request","Clear","Someone needs something: amenities for an open property, furniture for a launch, a repair.",
+  ["Free-text requests with no supplier, quantity or cost centre","Buying outside the catalog because the right item is hard to find","Launch orders raised too late for supplier lead times"],
+  ["How many requests come back for more information?","Which items are bought outside the catalog, and why?"],
+  ["Catalogs per property type, so the usual items are two clicks away","A launch checklist that raises the long-lead orders on time"]],
+ ["Approve","Often slow","A budget owner says yes, at the right level, against the right budget.",
+  ["Requests waiting for someone on holiday","Approval limits nobody remembers","Spend booked to the wrong budget or project"],
+  ["Average time to approve, by approver","How often are approvals bypassed or done afterwards?"],
+  ["Reminders and a stand-in after 48 hours","Approval rules written down once and shown at the moment of approval"]],
+ ["Order","Clear","The purchase order goes to the supplier with the agreed price and delivery date.",
+  ["Prices on the order differ from the agreed price","No order confirmation, so the date is a guess","Orders placed by phone, then entered afterwards"],
+  ["Share of orders with a supplier confirmation","Share of spend with suppliers we have agreed prices with"],
+  ["Catalog prices as the only price source","Automatic chase if no confirmation in two days"]],
+ ["Receive","Most at risk","Someone confirms that the right goods arrived in the right quantity.",
+  ["Nobody on site to confirm the delivery","Partial deliveries confirmed as complete","Receipt confirmed weeks later, or never"],
+  ["Who confirms receipt at each property today?","How many invoices wait only for a receipt?"],
+  ["A one-tap receipt for whoever is on site, with a photo of the delivery note","Daily list of past-due deliveries without a receipt"]],
+ ["Pay","Often blocked","Order, receipt and invoice match, and Finance pays on time.",
+  ["Price or quantity mismatches block the invoice","Invoices without an order number","Late payments that hurt supplier relationships"],
+  ["Top reasons invoices are blocked, and their value","Days from invoice to payment"],
+  ["A weekly mismatch review with Finance, fixing the root cause each time","Tolerance rules for small differences, agreed with Finance"]]];
+const flow=document.getElementById('flow'),det=document.getElementById('det');
+flow.innerHTML=steps.map((s,i)=>`<button class="st${i>=3||i==1?' hot':''}" role="tab" aria-selected="false"><span class="k">Step ${i+1}</span><span class="t">${s[0]}</span><span class="w">${s[1]}</span></button>`).join('');
+function showStep(i){const s=steps[i];[...flow.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ det.innerHTML=`<div><b>What happens</b><p>${s[2]}</p><b style="margin-top:12px">Where it breaks</b><ul>${s[3].map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b>What I would measure first</b><ul>${s[4].map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b>What I would fix or automate</b><ul>${s[5].map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+[...flow.children].forEach((b,i)=>b.addEventListener('click',()=>showStep(i)));showStep(3);
+
+/* ---------- health check (invented data) ---------- */
+const P=["Berlin","Amsterdam","Barcelona","Vienna (launch)"];
+const R=[
+ ["PR-1041","Berlin","Replacement bed linen, 120 sets","ap",6,4200,"Remind approver; stand-in approves after 48 h","Ops lead"],
+ ["PR-1046","Vienna (launch)","Coffee machines, 38 units","ap",4,11400,"Escalate: lead time 3 weeks, opening date at risk","Launch team"],
+ ["PR-1052","Barcelona","Pest control, quarterly","ap",3,650,"Under the limit: approve via catalog rule","Procurement"],
+ ["PO-2210","Amsterdam","Towels and bath mats","rc",9,3150,"Ask on-site team to confirm receipt with delivery note photo","Ops Amsterdam"],
+ ["PO-2214","Vienna (launch)","Bedside lamps, 76 units","rc",12,5320,"Check with supplier: delivered or delayed?","Launch team"],
+ ["PO-2219","Berlin","Cleaning supplies, monthly","rc",5,980,"Confirm partial delivery; keep rest of order open","Ops lead"],
+ ["PO-2223","Barcelona","Smart lock batteries","rc",7,410,"Confirm receipt; invoice already waiting","Ops Barcelona"],
+ ["INV-7781","Amsterdam","Laundry service, November","mm",8,6890,"Price 4% above agreed rate: ask supplier for credit note","Procurement"],
+ ["INV-7790","Vienna (launch)","Sofa beds, 30 units","mm",6,18600,"Quantity: invoice 30, receipt 28. Hold 2 units until delivered","Finance + Launch"],
+ ["INV-7795","Berlin","Plumbing repair","mm",11,740,"No PO number: create PO afterwards and agree the rule with supplier","Procurement"],
+ ["INV-7802","Barcelona","Toiletries refill","mm",4,1260,"Within tolerance rule: release for payment","Finance"],
+ ["BUD-VIE","Vienna (launch)","FF&E budget at 94%","bd",0,0,"Review open requests against remaining budget with Launch lead","Procurement + Finance"],
+ ["BUD-AMS","Amsterdam","Operating supplies at 103%","bd",0,0,"Over budget: check for spend booked to the wrong cost centre","Finance"]];
+const B={"Berlin":[["Operating supplies",61],["Maintenance",48]],"Amsterdam":[["Operating supplies",103],["Maintenance",57]],"Barcelona":[["Operating supplies",72],["Maintenance",39]],"Vienna (launch)":[["FF&E launch budget",94],["Pre-opening supplies",66]]};
+const T={ap:["Waiting for approval","t-ap"],rc:["Delivered? No receipt","t-rc"],mm:["Invoice blocked","t-mm"],bd:["Budget risk","t-bd"]};
+let site="All",kind="all";
+const sites=document.getElementById('sites'),tiles=document.getElementById('tiles'),rows=document.getElementById('rows'),budg=document.getElementById('budg');
+sites.innerHTML=["All",...P].map(s=>`<button aria-pressed="false" data-s="${s}">${s==="All"?"All properties":s}</button>`).join('');
+sites.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{site=b.dataset.s;render()}));
+const eur=v=>v?'€'+v.toLocaleString('en-US'):'–';
+function render(){
+ sites.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===site));
+ const inSite=R.filter(r=>site==="All"||r[1]===site);
+ const c=k=>inSite.filter(r=>r[3]===k);
+ const stuck=c('rc').concat(c('mm')).reduce((a,r)=>a+r[5],0);
+ const t=[["all",inSite.filter(r=>r[3]!=='bd').length,"open issues",""],["ap",c('ap').length,"waiting for approval",""],["rc",c('rc').length,"delivered, no receipt","r"],["mm",c('mm').length,"invoices blocked · "+eur(c('mm').reduce((a,r)=>a+r[5],0)),"r"]];
+ tiles.innerHTML=t.map(x=>`<button class="tile ${x[3]}" data-k="${x[0]}" aria-pressed="${kind===x[0]}"><strong>${x[1]}</strong><span>${x[2]}</span></button>`).join('');
+ tiles.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{kind=(kind===b.dataset.k&&kind!=='all')?'all':b.dataset.k;render()}));
+ const list=inSite.filter(r=>kind==='all'||r[3]===kind).sort((a,b)=>(b[5]||0)-(a[5]||0));
+ rows.innerHTML=list.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="tag ${T[r[3]][1]}">${T[r[3]][0]}</span></td><td>${r[4]||'–'}</td><td>${eur(r[5])}</td><td class="act">${r[6]}<br><span class="small" style="color:#9e978c">Owner: ${r[7]}</span></td></tr>`).join('')||'<tr><td colspan="7">Nothing open here. Good.</td></tr>';
+ const bs=(site==="All"?P:[site]).flatMap(p=>B[p].map(b=>[p,...b]));
+ budg.innerHTML=bs.map(b=>`<div class="bg"><div class="row"><span>${b[0]} · ${b[1]}</span><b>${b[2]}%</b></div><div class="meter"><i class="${b[2]>=100?'over':''}" style="width:${Math.min(b[2],100)}%"></i></div></div>`).join('');
+ try{localStorage.setItem('p2pSite',site)}catch(e){}
+}
+try{const s=localStorage.getItem('p2pSite');if(s&&(s==="All"||P.includes(s)))site=s}catch(e){}
+render();
+
+/* ---------- support helper (invented rules) ---------- */
+const FAQ=[
+ [["approve","approval","limit","who signs","sign off","4,000","4000","euro"],"Up to €1,000 your property lead approves. From €1,000 to €10,000 the regional manager approves, and above €10,000 the Director of Procurement as well. Launch orders follow the launch budget owner.","Guide: Approval limits"],
+ [["where is my order","my order","status","delivery date","when will","arrive","late"],"Open your request in the procurement platform: the status shows if it is approved, ordered or confirmed by the supplier. If the supplier date has passed, the team chases it within one working day.","Guide: Tracking an order"],
+ [["invoice","blocked","not paid","payment","paid"],"Most invoices are blocked for one of three reasons: no PO number, a price different from the order, or no goods receipt. Check the receipt first: it is the most common one.","Guide: Why invoices get blocked"],
+ [["receipt","received","goods","delivered","delivery","on site","nobody","confirm"],"Whoever is on site confirms the receipt in the app, ideally with a photo of the delivery note. For partial deliveries, confirm only what arrived; the rest stays open.","Guide: Confirming a delivery"],
+ [["catalog","catalogue","can't find","cannot find","item","new supplier","supplier"],"Search the catalog for your property type first. If the item is missing, send a request with a link or a photo; procurement adds it or finds an agreed supplier within two working days.","Guide: Buying outside the catalog"],
+ [["budget","cost centre","cost center","over budget","project"],"Every request needs a cost centre: the property for running costs, the launch project for pre-opening purchases. If your budget is used up, the request goes to the budget owner automatically.","Guide: Budgets and cost centres"],
+ [["urgent","emergency","asap","broken","repair"],"For real emergencies (a broken lock, a water leak), call the agreed maintenance supplier and raise the request the same day with the reference they give you.","Guide: Emergency purchases"],
+ [["access","account","login","user","new joiner","set up"],"New users are set up by procurement within one working day. Your manager sends the request with your property and role, so the right approval rules apply from day one.","Guide: Getting access"]];
+const log=document.getElementById('log'),q=document.getElementById('q');
+function say(t,cls,src){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;if(src){const s=document.createElement('small');s.textContent=src;d.appendChild(s)}log.appendChild(d);log.scrollTop=log.scrollHeight}
+function answer(text){
+ const x=text.toLowerCase();let best=null,score=0;
+ FAQ.forEach(f=>{const s=f[0].filter(k=>x.includes(k)).length;if(s>score){score=s;best=f}});
+ if(best)say(best[1],'b',best[2]+' · invented rules for this demo');
+ else say("I'm not sure about that one, so I've passed it to the procurement team. They'll reply in this channel, and the question goes on the list for a new guide page.",'b','Handed to a person');
+}
+document.getElementById('askf').addEventListener('submit',e=>{e.preventDefault();const t=q.value.trim();if(!t)return;say(t,'u');q.value='';setTimeout(()=>answer(t),250)});
+const S=["Who approves 4,000 euros?","Why is my invoice not paid?","Nobody was on site for the delivery","I can't find this item in the catalog","Can I change the hotel's Wi-Fi?"];
+document.getElementById('sugg').innerHTML=S.map(s=>`<button type="button">${s}</button>`).join('');
+document.querySelectorAll('#sugg button').forEach(b=>b.addEventListener('click',()=>{say(b.textContent,'u');setTimeout(()=>answer(b.textContent),250)}));
+say("Hi! Ask me anything about buying at the company: approvals, orders, deliveries, invoices or budgets.",'b');
+
+/* ---------- plan ---------- */
+const plan=[["Days 1–30","Listen and map",["Sit with requesters at two properties and with the Launch team for a day each","Map how requests, approvals, receipts and payments really flow, not how they should","Read the support channel and list the ten most common questions","Agree three measures with Finance and Procurement, such as days to approve and value of blocked invoices"]],
+ ["Days 31–60","Fix what hurts most",["Clean up catalogs, approval rules and user setup in the platform","Start a weekly blocked-invoice review with Finance, fixing the cause each time","Publish the first guide pages and templates","Ship the first version of the health check, even as a Google Sheet"]],
+ ["Days 61–90","Make it stick",["Let the support helper answer from the guide pages","Build a launch checklist with long-lead orders and owners","Share a monthly process report with the Director of Procurement","Pick the next improvement together with the team, based on the data"]]];
+document.getElementById('plan').innerHTML=plan.map(p=>`<div class="p"><div class="h">${p[0]}</div><h3>${p[1]}</h3><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const facts=[["7+ years","procurement, supply chain and planning"],["46+","distributors' purchasing run in SAP and eProcurement"],["−23%","stuck invoices, clearing time 10 → 7 days"],["31%","better supplier matching with AI workflows at Alpas"],["Go-live","eProcurement: SOPs, user testing, training"],["Team of 4","led at Alpas, Y Combinator-backed"]];
+document.getElementById('facts').innerHTML=facts.map(f=>`<div class="f"><strong>${f[0]}</strong><span>${f[1]}</span></div>`).join('');
+}
+</script>
+</body></html>
